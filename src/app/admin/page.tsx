@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { db, storage } from '../../lib/firebase';
-import { collection, onSnapshot, addDoc, serverTimestamp, setDoc, doc } from 'firebase/firestore';
+import { collection, onSnapshot, addDoc, serverTimestamp, setDoc, doc, deleteDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 
 export default function AdminDashboard() {
@@ -65,6 +65,18 @@ export default function AdminDashboard() {
     alert("Inscripción aprobada exitosamente ✅");
     const msg = encodeURIComponent(`¡Hola! Nos alegra informarte que la inscripción de ${nino} en Educrea ha sido confirmada con éxito. ¡Bienvenidos a la familia! 🌟`);
     window.open(`https://wa.me/${tel.replace(/\D/g,'')}?text=${msg}`, '_blank');
+  };
+
+  const handleBorrar = async (id: string, nino: string) => {
+    if (window.confirm(`¿Estás seguro de que deseas borrar la inscripción de ${nino}? Esta acción no se puede deshacer.`)) {
+      try {
+        await deleteDoc(doc(db, 'inscripciones', id));
+        alert("Inscripción borrada exitosamente 🗑️");
+      } catch (error) {
+        console.error("Error al borrar inscripción:", error);
+        alert("Error al borrar la inscripción.");
+      }
+    }
   };
 
   const handlePublicarMuro = async (e: React.FormEvent) => {
@@ -214,11 +226,16 @@ export default function AdminDashboard() {
                         </span>
                       </td>
                       <td style={{ padding: '1rem' }}>
-                        {ins.estado !== 'Aprobado' && (
-                          <button onClick={() => handleAprobar(ins.id, ins.nombreNino, ins.telefono)} className="btn" style={{ fontSize: '0.75rem', padding: '0.5rem 1rem', backgroundColor: 'var(--color-green)', color: 'white' }}>
-                            Aprobar
+                        <div style={{ display: 'flex', gap: '0.5rem' }}>
+                          {ins.estado !== 'Aprobado' && (
+                            <button onClick={() => handleAprobar(ins.id, ins.nombreNino, ins.telefono)} className="btn" style={{ fontSize: '0.75rem', padding: '0.5rem 1rem', backgroundColor: 'var(--color-green)', color: 'white' }}>
+                              Aprobar
+                            </button>
+                          )}
+                          <button onClick={() => handleBorrar(ins.id, ins.nombreNino)} className="btn" style={{ fontSize: '0.75rem', padding: '0.5rem 1rem', backgroundColor: '#e53e3e', color: 'white' }}>
+                            Borrar
                           </button>
-                        )}
+                        </div>
                       </td>
                     </tr>
                   ))}
