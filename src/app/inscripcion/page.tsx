@@ -15,6 +15,7 @@ export default function Inscripcion() {
     modalidad: 'Presencial',
     nombreRepresentante: '',
     telefono: '',
+    correoGoogle: '',
     banco: '',
     referencia: '',
     monto: '',
@@ -197,11 +198,19 @@ export default function Inscripcion() {
                 <input type="tel" name="telefono" value={formData.telefono} onChange={handleChange} required placeholder="Ej: 0412 1234567" />
               </div>
 
+              <div className="form-group">
+                <label>Correo de Google (Para acceder al Portal)</label>
+                <input type="email" name="correoGoogle" value={formData.correoGoogle} onChange={handleChange} required placeholder="Ej: representante@gmail.com" />
+                <p style={{ fontSize: '0.8rem', color: 'var(--color-text-light)', marginTop: '0.4rem' }}>
+                  💡 Este correo debe ser el mismo que uses para iniciar sesión en Google.
+                </p>
+              </div>
+
               <div className="flex justify-between mt-8">
                 <button type="button" className="btn" onClick={handlePrev} style={{ border: '1px solid var(--color-border)' }}>⬅️ Volver</button>
                 <button type="button" className="btn btn-primary" onClick={() => {
-                  if (!formData.horario || !formData.nombreRepresentante || !formData.telefono) {
-                    alert('Por favor, completa todos los campos (Horario, Nombre y Teléfono) para continuar.');
+                  if (!formData.horario || !formData.nombreRepresentante || !formData.telefono || !formData.correoGoogle) {
+                    alert('Por favor, completa todos los campos (Horario, Nombre, Teléfono e Email) para continuar.');
                   } else {
                     handleNext();
                   }

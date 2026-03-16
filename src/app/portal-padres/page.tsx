@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { db, auth } from '../../lib/firebase';
-import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
+import { collection, onSnapshot, query, orderBy, where, getDocs } from 'firebase/firestore';
 import { signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged, User } from 'firebase/auth';
 
 export default function PortalPadres() {
@@ -10,6 +10,7 @@ export default function PortalPadres() {
   const [logros, setLogros] = useState<any[]>([]);
   const [user, setUser] = useState<any | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const [isAuthorized, setIsAuthorized] = useState<boolean | null>(null); // null = checking, true = yes, false = no
 
   // Demo tips (can be moved to DB later)
   const tips = [
@@ -34,8 +35,14 @@ export default function PortalPadres() {
     });
 
     // Check Authentication state
-    const unsubAuth = onAuthStateChanged(auth, (currentUser: any) => {
+    const unsubAuth = onAuthStateChanged(auth, async (currentUser: any) => {
       setUser(currentUser);
+      if (currentUser) {
+        // If logged in, check if authorized
+        await checkAuthorization(currentUser.email);
+      } else {
+        setIsAuthorized(null);
+      }
       setAuthLoading(false);
     });
 
@@ -44,6 +51,21 @@ export default function PortalPadres() {
       unsubAuth();
     };
   }, []);
+
+  const checkAuthorization = async (email: string) => {
+    try {
+      const q = query(
+        collection(db, 'inscripciones'), 
+        where('correoGoogle', '==', email),
+        where('estado', '==', 'Aprobado')
+      );
+      const querySnapshot = await getDocs(q);
+      setIsAuthorized(!querySnapshot.empty);
+    } catch (error) {
+      console.error("Error al verificar autorización:", error);
+      setIsAuthorized(false);
+    }
+  };
 
   const handleLogin = async () => {
     const provider = new GoogleAuthProvider();
@@ -81,6 +103,35 @@ export default function PortalPadres() {
         </div>
       </div>
     );
+  }
+
+  if (isAuthorized === false) {
+    return (
+      <div className="py-24" style={{ minHeight: '80vh', backgroundColor: 'var(--color-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div className="card animate-fade-in text-center" style={{ maxWidth: '500px', width: '100%' }}>
+          <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>🔒</div>
+          <h2 className="text-purple" style={{ marginBottom: '1rem' }}>Acceso Restringido</h2>
+          <p style={{ color: 'var(--color-text)', marginBottom: '1rem' }}>
+            Lo sentimos, el correo <strong>{user.email}</strong> no está asociado a una inscripción aprobada en Educrea.
+          </p>
+          <div style={{ backgroundColor: 'rgba(244, 192, 59, 0.1)', padding: '1rem', borderRadius: 'var(--radius-md)', marginBottom: '2rem', fontSize: '0.9rem' }}>
+            <p><strong>¿Qué puede estar pasando?</strong></p>
+            <ul style={{ textAlign: 'left', marginTop: '0.5rem' }}>
+              <li>Tu inscripción aún no ha sido aprobada por Karelis.</li>
+              <li>El correo que usaste en el formulario no coincide con este.</li>
+            </ul>
+          </div>
+          <div className="flex flex-col gap-3">
+            <button onClick={handleLogout} className="btn" style={{ width: '100%', border: '1px solid var(--color-border)' }}>Probar con otra cuenta</button>
+            <a href="/" className="btn btn-primary" style={{ width: '100%' }}>Volver al Inicio</a>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (isAuthorized === null) {
+    return <div style={{ height: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>Verificando acceso...</div>;
   }
 
   return (

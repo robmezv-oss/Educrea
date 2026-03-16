@@ -184,7 +184,7 @@ export default function AdminDashboard() {
                   <tr>
                     <th style={{ padding: '1rem', textAlign: 'left', borderBottom: '1px solid var(--color-border)' }}>Alumno / Nivel</th>
                     <th style={{ padding: '1rem', textAlign: 'left', borderBottom: '1px solid var(--color-border)' }}>Horario & Mod.</th>
-                    <th style={{ padding: '1rem', textAlign: 'left', borderBottom: '1px solid var(--color-border)' }}>Representante / Telf</th>
+                    <th style={{ padding: '1rem', textAlign: 'left', borderBottom: '1px solid var(--color-border)' }}>Representante / Telf / Email</th>
                     <th style={{ padding: '1rem', textAlign: 'left', borderBottom: '1px solid var(--color-border)' }}>Pago Móvil (Ref)</th>
                     <th style={{ padding: '1rem', textAlign: 'left', borderBottom: '1px solid var(--color-border)' }}>Estado</th>
                     <th style={{ padding: '1rem', textAlign: 'left', borderBottom: '1px solid var(--color-border)' }}>Acciones</th>
@@ -205,7 +205,10 @@ export default function AdminDashboard() {
                       </td>
                       <td style={{ padding: '1rem' }}>
                         {ins.nombreRepresentante}<br/>
-                        <a href={`https://wa.me/${ins.telefono.replace(/\D/g,'')}`} target="_blank" style={{ fontSize: '0.875rem', color: 'var(--color-green)', textDecoration: 'underline' }}>{ins.telefono}</a>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                          <a href={`https://wa.me/${ins.telefono.replace(/\D/g,'')}`} target="_blank" style={{ fontSize: '0.875rem', color: 'var(--color-green)', textDecoration: 'underline' }}>{ins.telefono}</a>
+                          <span style={{ fontSize: '0.75rem', color: 'var(--color-text-light)', fontStyle: 'italic' }}>{ins.correoGoogle}</span>
+                        </div>
                       </td>
                       <td style={{ padding: '1rem' }}>
                         <span style={{ backgroundColor: 'var(--color-bg)', padding: '0.25rem 0.5rem', borderRadius: '4px', fontSize: '0.875rem', display: 'inline-block' }}>
